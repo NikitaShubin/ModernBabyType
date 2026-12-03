@@ -4557,6 +4557,15 @@ func _case_menu_hides_win() -> void:
 	_finish_level(tag)
 	_check(_main.stars_label.visible,
 		"%s: the stars are not shown on the win" % tag)
+	# Хвосты последнего нажатия и прыжка победы: в жизни их ставит
+	# последняя верная буква и `_finish`; здесь — руками, чтобы проверка
+	# не зависела от того, чем кончился случайный уровень.
+	_main.chomp_t = 0.18
+	_main.hints["0:0"] = 0.3
+	# Недожатый палец кисти (нажатие живёт ~0.3 с): через меню оно
+	# замирает и иначе «жало» бы клавишу нового уровня.
+	_main._hands_curs[Hands.LEFT] = {"ф": ["ф", 0.5, 1]}
+	_check(_main.bounce_t > 0.0, "%s: no win bounce to carry" % tag)
 	_main._open_menu()
 	# Кадры: открытие меню меняет kb_h, и _process зовёт _relayout.
 	for i in 10:
@@ -4573,6 +4582,17 @@ func _case_menu_hides_win() -> void:
 		_main._process(DT)
 	_check(not _main.stars_label.visible,
 		"%s: the stars survived the new level" % tag)
+	# Хвосты победы через меню не переезжают: иначе заяц подпрыгивает на
+	# старте, рот жуёт, случайная клетка мигает жёлтым.
+	_check(_main.bounce_t == 0.0,
+		"%s: the win bounce survived the new level (%.2f)"
+		% [tag, _main.bounce_t])
+	_check(_main.chomp_t == 0.0,
+		"%s: the chomp survived the new level (%.2f)" % [tag, _main.chomp_t])
+	_check(_main.hints.is_empty(),
+		"%s: the last letter flash survived the new level" % tag)
+	_check(_main._hands_curs.is_empty(),
+		"%s: the half-pressed finger survived the new level" % tag)
 
 
 func _fit_window() -> void:
