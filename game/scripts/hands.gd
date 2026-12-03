@@ -953,8 +953,12 @@ static func _poly_area(p: PackedVector2Array) -> float:
 ## alpha 0.14, а не 0.10: на 0.10 кисть на живой доске читалась ОДНИМИ
 ## ЛИНИЯМИ (кадр vis-26: внутри ладони цвет не отличался от фона).
 static var fill_a := 0.14
-static var line_a := 0.75
-static var line_w := 0.07
+# Контур над доской идёт по подписям клавиш: линия была 0.75/0.07 и
+# перечёркивала «ы», «в», «о», «л», «д». Тоньше и тише — но не до
+# невидимости: заливка остаётся 0.14, кисть читается и в покое
+# (ревизия 03.12.2026).
+static var line_a := 0.6
+static var line_w := 0.055
 
 
 static func _draw_contour(ci: CanvasItem, poly: PackedVector2Array,
