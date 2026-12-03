@@ -450,7 +450,10 @@ func _ready() -> void:
 	cursor_sb = Ui.panel_sb(Ui.CURSOR_DAY, 8.0)
 	badge_sb = Ui.panel_sb(Ui.BADGE_DAY, 12.0, Ui.BADGE_EDGE_DAY, 2.0, false)
 	cap_sb = Ui.panel_sb(Ui.SURFACE_DAY, 10.0, Ui.LINE_DAY, 2.0, false)
-	bar_track_sb = Ui.panel_sb(Ui.TRACK_DAY, 5.0)
+	# Обводка трека: на нуле заливки нет, и без контура «сколько всего»
+	# не прочесть — трек сливался с карточкой (1.31:1, ревизия 03.12.2026).
+	# Рамка — Ui.LINE_*: она уже держит ≥3:1 к бумаге (theme_test).
+	bar_track_sb = Ui.panel_sb(Ui.TRACK_DAY, 5.0, Ui.LINE_DAY, 2.0)
 	bar_fill_sb = Ui.panel_sb(Ui.PROGRESS_DAY, 5.0)
 	kb_key_sb = Ui.panel_sb(Ui.SURFACE_DAY, 10.0, Ui.LINE_DAY, 2.0, false)
 	kb_on_sb = Ui.panel_sb(Ui.ACCENT_DAY, 10.0, Ui.ACCENT_EDGE_DAY, 2.0, false)
@@ -517,6 +520,7 @@ func _apply_night() -> void:
 		pill_sb.bg_color = Ui.PILL_NIGHT
 		pill_sb.border_color = Ui.LINE_SOFT_NIGHT
 		bar_track_sb.bg_color = Ui.TRACK_NIGHT
+		bar_track_sb.border_color = Ui.LINE_NIGHT
 		bar_fill_sb.bg_color = Ui.PROGRESS_NIGHT
 		hud_label.add_theme_color_override("font_color", Ui.UI_TEXT_NIGHT)
 		cap_sb.bg_color = Ui.SURFACE_ALT_NIGHT
@@ -547,6 +551,7 @@ func _apply_night() -> void:
 		pill_sb.bg_color = Ui.PILL_DAY
 		pill_sb.border_color = Ui.LINE_SOFT_DAY
 		bar_track_sb.bg_color = Ui.TRACK_DAY
+		bar_track_sb.border_color = Ui.LINE_DAY
 		bar_fill_sb.bg_color = Ui.PROGRESS_DAY
 		hud_label.add_theme_color_override("font_color", Ui.UI_TEXT_DAY)
 		cap_sb.bg_color = Ui.SURFACE_DAY

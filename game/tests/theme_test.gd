@@ -150,6 +150,11 @@ func _initialize() -> void:
 	_edge(U.ACCENT_EDGE_NIGHT, U.ACCENT_NIGHT, U.ACCENT_NIGHT, "рамка включённого чипа, ночь")
 	_edge(U.PROGRESS_DAY, U.TRACK_DAY, U.TRACK_DAY, "прогресс: заливка на треке, день")
 	_edge(U.PROGRESS_NIGHT, U.TRACK_NIGHT, U.TRACK_NIGHT, "прогресс: заливка на треке, ночь")
+	# Трек на нуле виден ТОЛЬКО обводкой (заливки ещё нет): она обязана
+	# читаться на карточке, иначе «сколько всего» не прочесть. Прежний
+	# трек давал 1.31:1 к карточке и 1.09:1 к холму (ревизия 03.12.2026).
+	_edge(U.LINE_DAY, card_day, card_day_worst, "обводка трека, день")
+	_edge(U.LINE_NIGHT, card_night, card_night_worst, "обводка трека, ночь")
 	_edge(U.BADGE_EDGE_DAY, U.BADGE_DAY, U.BADGE_DAY, "бейдж, день")
 	_edge(U.BADGE_EDGE_NIGHT, U.BADGE_NIGHT, U.BADGE_NIGHT, "бейдж, ночь")
 
