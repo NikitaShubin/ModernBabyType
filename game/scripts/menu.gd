@@ -3790,70 +3790,17 @@ func _draw_table() -> void:
 			var cfs := _table_cell_fs()
 			_text_fs(cells[0], Vector2(cols[1], row_y), cfs, tcol)
 			_text_fs(cells[1], Vector2(cols[2], row_y), cfs, tcol)
-		# Галочка «Про» по центру своей колонки. Цвет — от БОКСА, а не
-		# от строки: бокс белый днём и тёмный ночью, а цвет строки
-		# (tcol) на выбранной строке тёмный всегда — ночью галочка
-		# тонула в тёмном боксе, стоило навести выделение.
-		var chk_col := Ui.INK_NIGHT if night else INK
-		# Выбранная стрелками галка залита своим боксом (selbox_sb),
-		# заголовок колонки подсвечен выше. Рамки было не видно
-		# в длинном списке.
-		var pro_box := box_sb
-		var yo_box := box_sb
-		var zones_box := box_sb
-		if i == sel:
-			if sel_col == 0:
-				pro_box = selbox_sb
-			elif sel_col == 1:
-				yo_box = selbox_sb
-			else:
-				zones_box = selbox_sb
+		# Флаги: та же грамматика, что у чипа в карточке — включённый
+		# флаг залит акцентом и несёт галочку, выключенный — бумага, а
+		# фокус стрелок — ТОЛЬКО ободок (ревизия 03.12.2026: прежде
+		# синяя заливка значила «фокус», и один и тот же синий на двух
+		# экранах читался по-разному).
 		var pcx := (cols[3] + cols[4]) * 0.5
-		draw_style_box(pro_box, Rect2(pcx - 16.0 * k, cy - 16.0 * k, 32.0 * k, 32.0 * k))
-		# Галка на залитом боксе — тёмная всегда (заливка светлая
-		# в обеих темах), на обычном — от темы.
-		var pro_chk := INK if pro_box == selbox_sb else chk_col
-		if _row_flag(i, "pro"):
-			draw_line(
-				Vector2(pcx - 10.0 * k, cy + 4.0 * k),
-				Vector2(pcx, cy + 14.0 * k),
-				pro_chk, 4.0 * k
-			)
-			draw_line(
-				Vector2(pcx, cy + 14.0 * k),
-				Vector2(pcx + 16.0 * k, cy - 10.0 * k),
-				pro_chk, 4.0 * k
-			)
-		# Галочка «Ё» по центру своей колонки: тот же бокс, тот же цвет.
+		_table_flag_box(i, 0, pcx, cy, _row_flag(i, "pro"))
 		var ycx := (cols[4] + cols[5]) * 0.5
-		draw_style_box(yo_box, Rect2(ycx - 16.0 * k, cy - 16.0 * k, 32.0 * k, 32.0 * k))
-		var yo_chk := INK if yo_box == selbox_sb else chk_col
-		if _row_flag(i, "yo"):
-			draw_line(
-				Vector2(ycx - 10.0 * k, cy + 4.0 * k),
-				Vector2(ycx, cy + 14.0 * k),
-				yo_chk, 4.0 * k
-			)
-			draw_line(
-				Vector2(ycx, cy + 14.0 * k),
-				Vector2(ycx + 16.0 * k, cy - 10.0 * k),
-				yo_chk, 4.0 * k
-			)
-		# Галочка «Зоны»: тот же бокс, тот же цвет.
+		_table_flag_box(i, 1, ycx, cy, _row_flag(i, "yo"))
 		var zcx := (cols[5] + cols[6]) * 0.5
-		draw_style_box(zones_box, Rect2(zcx - 16.0 * k, cy - 16.0 * k, 32.0 * k, 32.0 * k))
-		var zchk := INK if zones_box == selbox_sb else chk_col
-		if _row_flag(i, "zones"):
-			draw_line(
-				Vector2(zcx - 10.0 * k, cy + 4.0 * k),
-				Vector2(zcx, cy + 14.0 * k),
-				zchk, 4.0 * k
-			)
-			draw_line(
-				Vector2(zcx, cy + 14.0 * k),
-				Vector2(zcx + 16.0 * k, cy - 10.0 * k),
-				zchk, 4.0 * k
-			)
+		_table_flag_box(i, 2, zcx, cy, _row_flag(i, "zones"))
 		# Крестик: удаление у игроков, отмена в редактировании.
 		var dcx := (cols[6] + cols[7]) * 0.5
 		var dtxt := "✕"
@@ -3865,6 +3812,38 @@ func _draw_table() -> void:
 	_draw_scrollbar()
 	_draw_list_frame(view)
 	_draw_hover_tip()
+
+
+## Клетка-флаг таблицы: включённый флаг — та же синяя заливка с
+## галочкой, что у чипа в карточке (`chip_on_sb`), выключенный — бумага
+## (`box_sb`), фокус стрелок — только ободок `chip_focus_sb` поверх
+## состояния. Прежде «вкл» была галочка в белом боксе, а синий
+## `selbox_sb` значил ФОКУС: один цвет на двух экранах говорил разное
+## (ревизия 03.12.2026).
+func _table_flag_box(i: int, col: int, cx: float, cy: float, on: bool) -> void:
+	var r := Rect2(cx - 16.0 * k, cy - 16.0 * k, 32.0 * k, 32.0 * k)
+	draw_style_box(chip_on_sb if on else box_sb, r)
+	if i == sel and sel_col == col:
+		# Ободок — по подложке: на светлом чипе и жёлтой строке тёмный,
+		# на тёмной ночной рамке светлый (как в _card_chip).
+		chip_focus_sb.border_color = (
+			Ui.FOCUS_LIGHT if (night and not on) else Ui.FOCUS_DARK
+		)
+		draw_style_box(chip_focus_sb, r)
+	if not on:
+		return
+	# Галочка на заливке — тёмная в обеих темах (заливка светлая).
+	var chk := Ui.ACCENT_INK
+	draw_line(
+		Vector2(cx - 10.0 * k, cy + 4.0 * k),
+		Vector2(cx, cy + 14.0 * k),
+		chk, 4.0 * k
+	)
+	draw_line(
+		Vector2(cx, cy + 14.0 * k),
+		Vector2(cx + 16.0 * k, cy - 10.0 * k),
+		chk, 4.0 * k
+	)
 
 
 ## Шапка колонок: имена столбцов над строками. Рисуется после верхней
