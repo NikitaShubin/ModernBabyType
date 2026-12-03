@@ -5,6 +5,11 @@
 # и тот же tools/docker/build-game.sh. Отдельные шаги под каждую платформу
 # здесь были бы второй копией правил, а любая из них рано или поздно
 # разошлась бы с локальной сборкой.
+#
+# Действия — на Node 24 (checkout@v7, upload-artifact@v7,
+# action-gh-release@v3): GitHub снимает Node 20, а старые мажоры
+# принудительно запускаются на 24 с предупреждением. Ручной
+# workflow_dispatch проверяет обновлённые действия без релиза.
 name: release
 
 on:
@@ -22,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Стабильный ключ подписи APK: иначе каждый CI-релиз подписан
       # новым ключом и Android отказывает в обновлении поверх
@@ -63,7 +68,7 @@ jobs:
           echo "версия $want совпадает"
 
       - name: Артефакты
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ModernBabyType-${{ github.ref_name }}
           path: game/dist/
@@ -76,7 +81,7 @@ jobs:
 
       - name: Релиз
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: game/dist/*
           fail_on_unmatched_files: true
