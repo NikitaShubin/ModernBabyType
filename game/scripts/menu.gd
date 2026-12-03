@@ -1670,8 +1670,11 @@ func _guest() -> void:
 ## объясняет колонки, поэтому в ячейках только цифры.
 func _cell_texts(name: String) -> Array[String]:
 	var p := S.load_profile(name)
+	# Шапка таблицы уже говорит «Ур» — в ячейке только цифра. В
+	# компактной строке шапки нет, поэтому «ур.» там приписывает
+	# _draw_compact_row (ревизия 03.12.2026).
 	var res: Array[String] = [
-		"ур.%d" % int(p.get("difficulty", 0)),
+		"%d" % int(p.get("difficulty", 0)),
 		"%d/%d" % [int(p.get("total_wins", 0)), int(p.get("total_games", 0))],
 	]
 	return res
@@ -3033,7 +3036,7 @@ func _chip_hint_y() -> float:
 
 ## Высота пилюли с пояснением (одна строка + подложка).
 func _hint_pill_h() -> float:
-	return _text_size("Про: все буквы сразу, важен регистр.", FONT_SMALL).y + 16.0 * k
+	return _text_size("Про: все буквы, большие и маленькие.", FONT_SMALL).y + 16.0 * k
 
 
 ## Сколько окно списка уступает пилюле. Пусто — когда пояснения нет
@@ -3108,7 +3111,7 @@ func _head_tip_at(pos: Vector2) -> String:
 	if _rec_head_rect().has_point(pos):
 		return "Победы / все партии."
 	if _pro_head_rect().has_point(pos):
-		return "Про: все буквы сразу, важен регистр."
+		return "Про: все буквы, большие и маленькие."
 	if _yo_head_rect().has_point(pos):
 		return "Ё: без галки е засчитывается за ё."
 	if _zones_head_rect().has_point(pos):
@@ -3677,7 +3680,7 @@ func _draw() -> void:
 	if hint_header != "" and confirm_name == "" and editing < 0:
 		var expl: Array[String] = []
 		if hint_header == "pro":
-			expl = ["Про: все буквы сразу, важен регистр."]
+			expl = ["Про: все буквы, большие и маленькие."]
 		elif hint_header == "zones":
 			expl = ["Зоны: цвет клавиши — её палец."]
 		else:
@@ -3987,7 +3990,8 @@ func _draw_compact_row(i: int, card: Rect2) -> void:
 	# место до 60% кегля (как у карточки, автор 10.2026).
 	var cells := _cell_texts(users[i])
 	var sfs := _card_fs(FONT_CARD_STATS)
-	var stat := _clip_fs("%s · %s" % [cells[0], cells[1]], sfs, inner * 0.45)
+	# Шапки колонок здесь нет — уровень называем словом.
+	var stat := _clip_fs("ур. %s · %s" % [cells[0], cells[1]], sfs, inner * 0.45)
 	_text_fs(
 		stat,
 		Vector2(
