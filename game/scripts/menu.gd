@@ -3836,16 +3836,18 @@ func _table_flag_box(i: int, col: int, cx: float, cy: float, on: bool) -> void:
 	if not on:
 		return
 	# Галочка на заливке — тёмная в обеих темах (заливка светлая).
+	# Концы держим ВНУТРИ скруглённого чипа (прежняя шла ровно по краю
+	# и с толщиной 4k вылезала за угол — ловил кадр 03.12.2026).
 	var chk := Ui.ACCENT_INK
 	draw_line(
-		Vector2(cx - 10.0 * k, cy + 4.0 * k),
-		Vector2(cx, cy + 14.0 * k),
-		chk, 4.0 * k
+		Vector2(cx - 9.0 * k, cy + 3.0 * k),
+		Vector2(cx - 2.0 * k, cy + 10.0 * k),
+		chk, 3.4 * k
 	)
 	draw_line(
-		Vector2(cx, cy + 14.0 * k),
-		Vector2(cx + 16.0 * k, cy - 10.0 * k),
-		chk, 4.0 * k
+		Vector2(cx - 2.0 * k, cy + 10.0 * k),
+		Vector2(cx + 10.0 * k, cy - 9.0 * k),
+		chk, 3.4 * k
 	)
 
 
