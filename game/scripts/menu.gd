@@ -694,7 +694,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_confirm_delete()
 			else:
 				_cancel_confirm()
-		elif ke.keycode == KEY_L:
+		elif ke.keycode == KEY_L and confirm_sel == 0:
+			# «Д» — это «Да», но только когда «Да» и выбрана. Иначе
+			# физическая клавиша молча удаляла профиль из-под фокуса,
+			# который стоял на «Нет» (ревизия 03.12.2026).
 			_confirm_delete()
 		elif ke.keycode == KEY_ESCAPE or ke.keycode == KEY_N:
 			_cancel_confirm()
@@ -1270,7 +1273,7 @@ func _tap(pos: Vector2) -> void:
 			return
 		if _del_tap_rect(i).has_point(pos):
 			confirm_name = users[i]
-			confirm_sel = 0
+			confirm_sel = 1
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 			return
@@ -1419,9 +1422,11 @@ func _enter() -> void:
 func _delete() -> void:
 	if editing >= 0 or input_active or users.is_empty():
 		return
-	# Удаление непоправимо — только через подтверждение.
+	# Удаление непоправимо — только через подтверждение. Фокус встаёт на
+	# «Нет»: Enter в момент открытия обязан оставить профиль целым, а
+	# удаление — это ещё одно осознанное движение (ревизия 03.12.2026).
 	confirm_name = users[sel]
-	confirm_sel = 0
+	confirm_sel = 1
 	queue_redraw()
 
 
@@ -3562,10 +3567,21 @@ func _button_fs(r: Rect2, label: String) -> int:
 	return fs
 
 
-func _button(r: Rect2, label: String, focused := false) -> void:
+func _button(r: Rect2, label: String, focused := false,
+		danger := false) -> void:
 	# Сфокусированная кнопка залита, как выбранная галка (selbox_sb):
 	# иначе в модалке не видно, где стоит выделение.
-	draw_style_box(selbox_sb if focused else hint_sb, r)
+	#
+	# Опасная кнопка («Да» в удалении) красная ВСЕГДА, а не только под
+	# фокусом: цвет несёт смысл действия, а фокус — ободок (ревизия
+	# 03.12.2026; раньше «Да» была синим акцентом «включено»).
+	if danger:
+		draw_style_box(del_sb, r)
+		if focused:
+			chip_focus_sb.border_color = Ui.FOCUS_DARK
+			draw_style_box(chip_focus_sb, r)
+	else:
+		draw_style_box(selbox_sb if focused else hint_sb, r)
 	# Кегль от ВЫСОТЫ кнопки (автор 17.10.2026: «кнопки стали
 	# достаточно крупными, но текст в них МЕЛКИЙ» — кегль был свои
 	# фиксированные 26k и на высоту не завязан). Потолок держит ужатие
@@ -3576,7 +3592,7 @@ func _button(r: Rect2, label: String, focused := false) -> void:
 	var w := _text_size_fs(label, fs).x
 	var y := r.get_center().y + float(_font_h(fs)) * 0.3
 	draw_string(mono, Vector2(r.get_center().x - w * 0.5, y), label,
-		HORIZONTAL_ALIGNMENT_LEFT, -1.0, fs, _ink())
+		HORIZONTAL_ALIGNMENT_LEFT, -1.0, fs, INK if danger else _ink())
 
 
 ## Кнопка день/ночь/авто: показывает ТЕКУЩИЙ режим. Все три значка —
@@ -3727,7 +3743,7 @@ func _draw() -> void:
 			Vector2(card.get_center().x - qw * 0.5, card.position.y + 62.0 * k),
 			FONT_ROW, _ink()
 		)
-		_button(_confirm_yes_rect(), "Да", confirm_sel == 0)
+		_button(_confirm_yes_rect(), "Да", confirm_sel == 0, true)
 		_button(_confirm_no_rect(), "Нет", confirm_sel == 1)
 
 

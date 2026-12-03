@@ -279,15 +279,27 @@ func _part6_navigation() -> void:
 	_check(
 		S.user_list().size() == n + 2, "confirm shrinks the list by one"
 	)
-	# Клавиатурный путь: Delete спрашивает, Enter подтверждает.
+	# Клавиатурный путь: Delete спрашивает, но фокус стоит на «Нет» —
+	# Enter и «Д» профиль НЕ сносят; удаление требует выбрать «Да».
+	# Ревизия 03.12.2026: открытая модалка удаляла по Enter, хотя
+	# человек только что нажал «удалить» и ещё ничего не подтверждал.
 	_menu.sel = _menu.users.find("Снос2")
 	_menu.call("_unhandled_key_input", _key(KEY_DELETE))
 	_check(
 		String(_menu.confirm_name) == "Снос2", "Delete key arms the confirm"
 	)
+	_check(int(_menu.confirm_sel) == 1, "confirm opens with the focus on No")
+	_menu.call("_unhandled_key_input", _key(KEY_ENTER))
+	_check(_menu.users.has("Снос2"), "Enter on No keeps the user")
+	_check(String(_menu.confirm_name) == "", "Enter on No closes the modal")
+	_menu.call("_unhandled_key_input", _key(KEY_DELETE))
+	_menu.call("_unhandled_key_input", _key(KEY_L))
+	_check(_menu.users.has("Снос2"), "D on No keeps the user")
+	_check(String(_menu.confirm_name) == "Снос2", "D on No keeps the modal")
+	_menu.call("_unhandled_key_input", _key(KEY_RIGHT))
 	_menu.call("_unhandled_key_input", _key(KEY_ENTER))
 	_check(
-		not _menu.users.has("Снос2"), "Enter confirms the delete"
+		not _menu.users.has("Снос2"), "Enter on Yes removes the user"
 	)
 	# Отмена с клавиатуры — на живом: Delete спрашивает, Esc отпускает.
 	_menu.sel = 0
