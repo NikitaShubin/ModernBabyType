@@ -3687,6 +3687,7 @@ func _fill_cases() -> void:
 	_cases_list.append(["_case_hands_shift_hand", Callable(self, "_case_hands_shift_hand"), 0])
 	_cases_list.append(["_case_hint_zone", Callable(self, "_case_hint_zone"), 0])
 	_cases_list.append(["_case_hands_real_press", Callable(self, "_case_hands_real_press"), 0])
+	_cases_list.append(["_case_menu_hides_win", Callable(self, "_case_menu_hides_win"), 0])
 # (конец списка кейсов)
 ## Холмы по рецепту автора (18.10.2026 после релиза: «не уменьшать
 ## радиусы, а опустить вниз центры, радиусы вернуть большими»): при
@@ -4542,6 +4543,36 @@ func _case_hands_real_press() -> void:
 		% [tag, _main.kb_press])
 	_main.call("_release_held")
 	_common(tag)
+
+
+## Победа → меню: звёзды и карточка гаснут вместе с игровым слоем (жалоба
+## автора 03.12.2026: «после победы и выхода в меню звёздочки не исчезают»,
+## и они же читались «лишними элементами фона» в списке игроков). Ловило
+## то, что `_relayout` — его зовёт смена kb_h при открытии меню — заново
+## показывал карточку и звёзды, а у звёзд z_index 3: они рисовались ПОВЕРХ
+## меню.
+func _case_menu_hides_win() -> void:
+	var tag := "menu hides win"
+	_fresh(1, 0)
+	_finish_level(tag)
+	_check(_main.stars_label.visible,
+		"%s: the stars are not shown on the win" % tag)
+	_main._open_menu()
+	# Кадры: открытие меню меняет kb_h, и _process зовёт _relayout.
+	for i in 10:
+		_main._process(DT)
+	_check(_main.menu_open, "%s: the menu did not open" % tag)
+	_check(not _main.stars_label.visible,
+		"%s: the stars stayed over the menu" % tag)
+	_check(not _main.card_p.visible,
+		"%s: the win card stayed under the menu" % tag)
+	# Вернулись в игру — это НОВЫЙ уровень, звёзд прошлой победы нет.
+	_main._close_menu()
+	_main._start_game()
+	for i in 5:
+		_main._process(DT)
+	_check(not _main.stars_label.visible,
+		"%s: the stars survived the new level" % tag)
 
 
 func _fit_window() -> void:

@@ -1205,8 +1205,15 @@ func _layout_text_lines() -> void:
 ## букв, курсора и героев не трогает, геометрию берёт из тех же
 ## переменных, что и текст.
 func _layout_card() -> void:
-	if display_lines.is_empty() or line_h <= 0.0:
+	# Меню открыто — игровой слой погашен (`play_ui`): карточку и звёзды
+	# не поднимать. Без этого `_relayout` (его зовёт смена kb_h при
+	# открытии меню) снова показывал карточку победы, и звёзды с
+	# z_index 3 рисовались ПОВЕРХ меню (жалоба автора 03.12.2026:
+	# «после победы и выхода в меню звёздочки не исчезают»).
+	if not play_ui or display_lines.is_empty() or line_h <= 0.0:
 		card_p.visible = false
+		if stars_label != null:
+			stars_label.visible = false
 		return
 	# Карточка — окно видимых строк, а не весь текст: длинные уровни
 	# под ней едут скроллом.
@@ -1226,7 +1233,8 @@ func _layout_card() -> void:
 ## на поражении там ёж с табло, им не мешаем.
 func _layout_stars() -> void:
 	# Без шрифта молчим (см. _draw): раскладку зовут и до _ready.
-	if mono == null or state != "won" or not card_p.visible:
+	# При открытом меню звёзды тоже молчат: игровой слой погашен.
+	if mono == null or state != "won" or not card_p.visible or not play_ui:
 		stars_label.visible = false
 		return
 	_star_fs = maxi(30, mini(int(120.0 * k), int(card_p.size.y * 0.4)))
